@@ -34,11 +34,13 @@ pytest_datas, pytest_binaries, pytest_hiddenimports = collect_all('pytest')
 
 # ── Source data files ─────────────────────────────────────────────────────────
 # Suite test files and adapters must be included as data so pytest can discover them.
+import os as _os
 datas = [
     ('forgecertify/suite',    'forgecertify/suite'),
     ('forgecertify/adapters', 'forgecertify/adapters'),
-    ('forgecertify/keys',     'forgecertify/keys'),  # bundled public keys (if present)
 ]
+if _os.path.isdir('forgecertify/keys'):
+    datas.append(('forgecertify/keys', 'forgecertify/keys'))
 datas += numpy_datas + crypto_datas + pytest_datas
 
 binaries = numpy_binaries + crypto_binaries + pytest_binaries
