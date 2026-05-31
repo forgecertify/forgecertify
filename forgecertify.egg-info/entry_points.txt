@@ -1,0 +1,2 @@
+[console_scripts]
+forgecertify = forgecertify.cli:main

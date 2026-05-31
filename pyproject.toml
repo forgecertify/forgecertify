@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forgecertify"
+version = "1.0.0"
+description = "The open standard for CAD geometry kernel certification — 2,223 tests, signed results, 8 kernel adapters"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "SKYFIRE Systems", email = "certify@skyfiresystems.com" }]
+keywords = ["CAD", "geometry", "kernel", "certification", "B-rep", "NURBS", "testing"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Testing",
+]
+
+# Core deps only — kernel libs are optional extras
+dependencies = [
+    "pytest>=7.4",
+    "pytest-timeout>=2.2",
+    "numpy>=1.24",
+    "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+manifold3d = ["manifold3d>=2.4"]
+ocp        = ["pythonocc-core>=7.7"]
+cadquery   = ["cadquery>=2.4"]
+dev        = [
+    "pytest-json-report>=1.5",
+    "black>=24.0",
+    "ruff>=0.4",
+    "build>=1.2",
+    "twine>=5.0",
+]
+
+[project.urls]
+Homepage   = "https://forgecertify.org"
+Repository = "https://github.com/skyfire-systems/forgecertify"
+Issues     = "https://github.com/skyfire-systems/forgecertify/issues"
+
+[project.scripts]
+forgecertify = "forgecertify.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["forgecertify*"]
+
+[tool.setuptools.package-data]
+"forgecertify.suite"    = ["*.py", "conftest.py"]
+"forgecertify.adapters" = ["*.py"]
+"forgecertify.runner"   = ["*.py"]
+
+[tool.pytest.ini_options]
+timeout        = 120
+timeout_method = "thread"
+markers = [
+    "slow:             marks tests as slow (deselect with -m 'not slow')",
+    "validation:       marks tests as validation benchmarks",
+    "adversarial:      marks tests as adversarial edge cases",
+    "forgekernel_only: marks tests requiring ForgeKernel specifically",
+    "requires_capability: skip if kernel lacks the named capability",
+]
