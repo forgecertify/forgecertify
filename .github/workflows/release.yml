@@ -197,7 +197,7 @@ jobs:
       - name: Build binary
         run: |
           pyinstaller forgecertify.spec --clean --noconfirm
-          Rename-Item dist\forgecertify.exe dist\forgecertify-windows-x64.exe
+          Rename-Item -Path dist\forgecertify.exe -NewName forgecertify-windows-x64.exe
 
       - name: Smoke test
         run: |
