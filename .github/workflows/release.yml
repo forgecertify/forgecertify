@@ -80,38 +80,6 @@ jobs:
           path: dist/forgecertify-macos-arm64
           if-no-files-found: error
 
-  # ── macOS (Intel) ─────────────────────────────────────────────────────────
-  build-macos-x64:
-    name: Build macOS Intel
-    runs-on: macos-13        # Intel runner
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install build dependencies
-        run: |
-          pip install pyinstaller==6.10.0
-          pip install -e ".[dev]"
-
-      - name: Build binary
-        run: |
-          pyinstaller forgecertify.spec --clean --noconfirm
-          mv dist/forgecertify dist/forgecertify-macos-x64
-
-      - name: Smoke test
-        run: |
-          ./dist/forgecertify-macos-x64 --version
-          ./dist/forgecertify-macos-x64 kernels
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: forgecertify-macos-x64
-          path: dist/forgecertify-macos-x64
-          if-no-files-found: error
-
   # ── Linux x86_64 ─────────────────────────────────────────────────────────
   build-linux-x64:
     name: Build Linux x86_64
@@ -215,7 +183,6 @@ jobs:
     name: Create GitHub Release
     needs:
       - build-macos-arm64
-      - build-macos-x64
       - build-linux-x64
       - build-linux-arm64
       - build-windows-x64
@@ -267,7 +234,6 @@ jobs:
             | Platform | File | Notes |
             |---|---|---|
             | macOS Apple Silicon | `forgecertify-macos-arm64` | macOS 13+ · M1/M2/M3/M4 |
-            | macOS Intel | `forgecertify-macos-x64` | macOS 13+ · Intel |
             | Linux x86_64 | `forgecertify-linux-x64` | Ubuntu 20.04+ · Debian 11+ · RHEL 8+ |
             | Linux ARM64 | `forgecertify-linux-arm64` | Raspberry Pi · AWS Graviton |
             | Windows x64 | `forgecertify-windows-x64.exe` | Windows 10/11 |
@@ -291,7 +257,6 @@ jobs:
             [Documentation](https://forgecertify.org) · [Public results ledger](https://forgecertify.org/results)
           files: |
             dist/forgecertify-macos-arm64
-            dist/forgecertify-macos-x64
             dist/forgecertify-linux-x64
             dist/forgecertify-linux-arm64
             dist/forgecertify-windows-x64.exe
