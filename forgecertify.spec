@@ -38,6 +38,7 @@ import os as _os
 datas = [
     ('forgecertify/suite',    'forgecertify/suite'),
     ('forgecertify/adapters', 'forgecertify/adapters'),
+    ('forgecertify/assets',   'forgecertify/assets'),
 ]
 if _os.path.isdir('forgecertify/keys'):
     datas.append(('forgecertify/keys', 'forgecertify/keys'))
@@ -137,5 +138,5 @@ exe = EXE(
     target_arch=None,  # None = native arch of build machine
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,         # Add .icns/.ico path here for a custom icon
+    icon='forgecertify/assets/icon.icns' if sys.platform == 'darwin' else ('forgecertify/assets/icon.ico' if sys.platform == 'win32' else 'forgecertify/assets/icon.png'),
 )
