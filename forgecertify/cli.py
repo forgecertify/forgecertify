@@ -233,8 +233,12 @@ def cmd_kernels(_args: argparse.Namespace) -> int:
     """List available kernel adapters."""
     kernels = _available_kernels()
     if not kernels:
-        print("No kernel adapters found. This is likely a packaging issue.", file=sys.stderr)
-        return 1
+        print("No kernel adapters found.")
+        print("Install optional libraries to enable adapters:")
+        print("  pip install forgecertify[manifold3d]   # Manifold3d (COMMUNITY)")
+        print("  pip install forgecertify[ocp]          # OpenCASCADE (PRO)")
+        print("  pip install forgecertify[cadquery]     # CadQuery (PRO)")
+        return 0
     print(f"Available kernel adapters ({len(kernels)}):\n")
     descriptions = {
         "forgekernel":  "ForgeKernel — SKYFIRE's native B-rep kernel (reference implementation, PRO tier)",
