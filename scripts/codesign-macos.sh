@@ -1,0 +1,47 @@
+#!/bin/bash
+# ForgeCertify — macOS codesign + notarize script
+# Usage: bash scripts/codesign-macos.sh <binary_path>
+# Requires env vars: APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_TEAM_ID, APPLE_APP_PASSWORD
+
+set -euo pipefail
+
+BINARY="${1:?Usage: codesign-macos.sh <binary_path>}"
+KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
+KEYCHAIN_PATH="$RUNNER_TEMP/forgecertify.keychain-db"
+
+echo "==> Importing certificate into keychain"
+echo "$APPLE_CERTIFICATE" | base64 --decode -o "$RUNNER_TEMP/certificate.p12"
+security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+security import "$RUNNER_TEMP/certificate.p12" \
+  -P "$APPLE_CERTIFICATE_PASSWORD" \
+  -A -t cert -f pkcs12 \
+  -k "$KEYCHAIN_PATH"
+security list-keychain -d user -s "$KEYCHAIN_PATH"
+security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+echo "==> Signing binary"
+codesign --force --options runtime \
+  --sign "Developer ID Application: Theodore Schmidt ($APPLE_TEAM_ID)" \
+  --timestamp \
+  "$BINARY"
+
+echo "==> Verifying signature"
+codesign --verify --verbose "$BINARY"
+
+echo "==> Creating zip for notarization"
+ZIP_PATH="${BINARY}.zip"
+ditto -c -k --keepParent "$BINARY" "$ZIP_PATH"
+
+echo "==> Submitting for notarization"
+xcrun notarytool submit "$ZIP_PATH" \
+  --apple-id "27pk66ndz5@privaterelay.appleid.com" \
+  --team-id "$APPLE_TEAM_ID" \
+  --password "$APPLE_APP_PASSWORD" \
+  --wait
+
+echo "==> Stapling notarization ticket"
+xcrun stapler staple "$BINARY"
+
+echo "==> Done: $BINARY is signed and notarized"

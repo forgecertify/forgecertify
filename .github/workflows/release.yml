@@ -65,14 +65,13 @@ jobs:
           ./dist/forgecertify-macos-arm64 --version
           ./dist/forgecertify-macos-arm64 kernels
 
-      # Uncomment to enable notarization:
-      # - name: Codesign & notarize
-      #   env:
-      #     APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      #     APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      #     APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      #     APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
-      #   run: bash scripts/codesign-macos.sh dist/forgecertify-macos-arm64
+      - name: Codesign & notarize
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: bash scripts/codesign-macos.sh dist/forgecertify-macos-arm64
 
       - uses: actions/upload-artifact@v4
         with:
