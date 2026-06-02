@@ -35,10 +35,13 @@ ZIP_PATH="${BINARY}.zip"
 ditto -c -k --keepParent "$BINARY" "$ZIP_PATH"
 
 echo "==> Submitting for notarization"
+CLEAN_APPLE_ID=$(echo "$APPLE_ID" | tr -d '[:space:]')
+CLEAN_TEAM_ID=$(echo "$APPLE_TEAM_ID" | tr -d '[:space:]')
+CLEAN_PASSWORD=$(echo "$APPLE_APP_PASSWORD" | tr -d '[:space:]')
 xcrun notarytool submit "$ZIP_PATH" \
-  --apple-id "27pk66ndz5@privaterelay.appleid.com" \
-  --team-id "$APPLE_TEAM_ID" \
-  --password "$APPLE_APP_PASSWORD" \
+  --apple-id "$CLEAN_APPLE_ID" \
+  --team-id "$CLEAN_TEAM_ID" \
+  --password "$CLEAN_PASSWORD" \
   --wait
 
 echo "==> Stapling notarization ticket"
