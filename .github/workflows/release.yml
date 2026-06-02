@@ -198,16 +198,19 @@ jobs:
         with:
           path: dist/
 
+      - name: Show downloaded structure
+        run: find dist/ -print
+
       - name: Flatten artifact directories
         run: |
-          find dist/ -mindepth 2 -type f -exec mv {} dist/ \;
-          find dist/ -mindepth 1 -type d -exec rm -rf {} + 2>/dev/null || true
+          find dist/ -mindepth 2 -type f -print -exec mv {} dist/ \;
+          find dist/ -mindepth 1 -type d -empty -delete
           ls -lh dist/
 
       - name: Generate checksums
         run: |
           cd dist
-          find . -maxdepth 1 -type f -name 'forgecertify-*' | sort | xargs sha256sum > SHA256SUMS.txt
+          sha256sum forgecertify-macos-arm64 forgecertify-linux-x64 forgecertify-linux-arm64 forgecertify-windows-x64.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Extract version from tag
