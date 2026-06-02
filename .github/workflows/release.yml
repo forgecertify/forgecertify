@@ -198,20 +198,18 @@ jobs:
         with:
           path: dist/
 
-      - name: Show downloaded structure
-        run: find dist/ -print
-
-      - name: Flatten artifact directories
+      - name: Collect binaries and generate checksums
         run: |
-          find dist/ -mindepth 2 -type f -print -exec mv {} dist/ \;
-          find dist/ -mindepth 1 -type d -empty -delete
-          ls -lh dist/
-
-      - name: Generate checksums
-        run: |
-          cd dist
+          mkdir -p release
+          cp dist/forgecertify-macos-arm64/forgecertify-macos-arm64     release/forgecertify-macos-arm64
+          cp dist/forgecertify-linux-x64/forgecertify-linux-x64         release/forgecertify-linux-x64
+          cp dist/forgecertify-linux-arm64/forgecertify-linux-arm64     release/forgecertify-linux-arm64
+          cp dist/forgecertify-windows-x64/forgecertify-windows-x64.exe release/forgecertify-windows-x64.exe
+          chmod +x release/forgecertify-macos-arm64 release/forgecertify-linux-x64 release/forgecertify-linux-arm64
+          cd release
           sha256sum forgecertify-macos-arm64 forgecertify-linux-x64 forgecertify-linux-arm64 forgecertify-windows-x64.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          ls -lh
 
       - name: Extract version from tag
         id: version
@@ -259,10 +257,10 @@ jobs:
             ---
             [Documentation](https://forgecertify.org) · [Public results ledger](https://forgecertify.org/results)
           files: |
-            dist/forgecertify-macos-arm64
-            dist/forgecertify-linux-x64
-            dist/forgecertify-linux-arm64
-            dist/forgecertify-windows-x64.exe
-            dist/SHA256SUMS.txt
+            release/forgecertify-macos-arm64
+            release/forgecertify-linux-x64
+            release/forgecertify-linux-arm64
+            release/forgecertify-windows-x64.exe
+            release/SHA256SUMS.txt
           draft: false
           prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') }}
