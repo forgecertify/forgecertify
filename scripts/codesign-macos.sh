@@ -52,7 +52,7 @@ xcrun notarytool submit "$ZIP_PATH" \
   --password "$CLEAN_PASSWORD" \
   --wait
 
-echo "==> Stapling notarization ticket"
-xcrun stapler staple "$BINARY"
+echo "==> Stapling notarization ticket (best-effort — not required for CLI binaries)"
+xcrun stapler staple "$BINARY" || echo "Stapling skipped (normal for standalone binaries — notarization ticket is registered with Apple)"
 
 echo "==> Done: $BINARY is signed and notarized"
