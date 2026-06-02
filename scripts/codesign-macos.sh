@@ -34,6 +34,9 @@ echo "==> Creating zip for notarization"
 ZIP_PATH="${BINARY}.zip"
 ditto -c -k --keepParent "$BINARY" "$ZIP_PATH"
 
+echo "==> Debug: APPLE_ID length=$(echo "${APPLE_ID:-}" | wc -c | tr -d ' ')"
+echo "==> Debug: APPLE_APP_PASSWORD length=$(echo "${APPLE_APP_PASSWORD:-}" | wc -c | tr -d ' ')"
+echo "==> Debug: APPLE_TEAM_ID length=$(echo "${APPLE_TEAM_ID:-}" | wc -c | tr -d ' ')"
 echo "==> Submitting for notarization"
 CLEAN_APPLE_ID=$(echo "${APPLE_ID:-}" | tr -d '[:space:]')
 CLEAN_TEAM_ID=$(echo "${APPLE_TEAM_ID:-}" | tr -d '[:space:]')
