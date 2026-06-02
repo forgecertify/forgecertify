@@ -201,13 +201,13 @@ jobs:
       - name: Flatten artifact directories
         run: |
           find dist/ -mindepth 2 -type f -exec mv {} dist/ \;
-          find dist/ -type d -empty -delete
+          find dist/ -mindepth 1 -type d -exec rm -rf {} + 2>/dev/null || true
           ls -lh dist/
 
       - name: Generate checksums
         run: |
           cd dist
-          sha256sum forgecertify-* > SHA256SUMS.txt
+          find . -maxdepth 1 -type f -name 'forgecertify-*' | sort | xargs sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Extract version from tag
