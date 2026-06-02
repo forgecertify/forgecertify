@@ -38,15 +38,12 @@ echo "==> Debug: APPLE_ID length=$(echo "${APPLE_ID:-}" | wc -c | tr -d ' ')"
 echo "==> Debug: APPLE_APP_PASSWORD length=$(echo "${APPLE_APP_PASSWORD:-}" | wc -c | tr -d ' ')"
 echo "==> Debug: APPLE_TEAM_ID length=$(echo "${APPLE_TEAM_ID:-}" | wc -c | tr -d ' ')"
 echo "==> Submitting for notarization"
-CLEAN_APPLE_ID=$(echo "${APPLE_ID:-}" | tr -d '[:space:]')
+CLEAN_APPLE_ID="ttmschmidt@icloud.com"
 CLEAN_TEAM_ID=$(echo "${APPLE_TEAM_ID:-}" | tr -d '[:space:]')
 CLEAN_PASSWORD=$(echo "${APPLE_APP_PASSWORD:-}" | tr -d '[:space:]')
 
-if [[ -z "$CLEAN_APPLE_ID" || -z "$CLEAN_TEAM_ID" || -z "$CLEAN_PASSWORD" ]]; then
-  echo "ERROR: APPLE_ID, APPLE_TEAM_ID, and APPLE_APP_PASSWORD must all be set"
-  echo "APPLE_ID set: $([ -n "$CLEAN_APPLE_ID" ] && echo yes || echo NO)"
-  echo "APPLE_TEAM_ID set: $([ -n "$CLEAN_TEAM_ID" ] && echo yes || echo NO)"
-  echo "APPLE_APP_PASSWORD set: $([ -n "$CLEAN_PASSWORD" ] && echo yes || echo NO)"
+if [[ -z "$CLEAN_TEAM_ID" || -z "$CLEAN_PASSWORD" ]]; then
+  echo "ERROR: APPLE_TEAM_ID and APPLE_APP_PASSWORD must be set"
   exit 1
 fi
 xcrun notarytool submit "$ZIP_PATH" \
