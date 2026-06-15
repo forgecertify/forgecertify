@@ -92,4 +92,4 @@ Nothing is uploaded automatically. You own your results.
 
 ## License
 
-MIT © 2026 SKYFIRE Systems · [forgecertify.org](https://forgecertify.org)
+MIT © 2026 Skyfire Works · [forgecertify.org](https://forgecertify.org)
