@@ -15,4 +15,4 @@ Homepage: https://forgecertify.org
 
 __version__ = "1.0.0"
 __author__  = "Skyfire Works"
-__email__   = "certify@skyfireworks.io"
+__email__   = "forgecertify@skyfireworks.io"

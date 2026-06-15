@@ -22,7 +22,6 @@ forgecertify/adapters/ocp.py
 forgecertify/adapters/parasolid.py
 forgecertify/suite/__init__.py
 forgecertify/suite/conftest.py
-forgecertify/suite/conftest_orig.py
 forgecertify/suite/test_01_boolean.py
 forgecertify/suite/test_02_nurbs.py
 forgecertify/suite/test_03_topology.py

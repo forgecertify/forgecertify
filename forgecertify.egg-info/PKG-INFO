@@ -2,16 +2,15 @@ Metadata-Version: 2.4
 Name: forgecertify
 Version: 1.0.0
 Summary: The open standard for CAD geometry kernel certification — 2,223 tests, signed results, 8 kernel adapters
-Author-email: SKYFIRE Systems <certify@skyfiresystems.com>
-License: MIT
+Author-email: Skyfire Works <forgecertify@skyfireworks.io>
+License-Expression: MIT
 Project-URL: Homepage, https://forgecertify.org
-Project-URL: Repository, https://github.com/skyfire-systems/forgecertify
-Project-URL: Issues, https://github.com/skyfire-systems/forgecertify/issues
+Project-URL: Repository, https://github.com/ttmschmidt/forgecertify
+Project-URL: Issues, https://github.com/ttmschmidt/forgecertify/issues
 Keywords: CAD,geometry,kernel,certification,B-rep,NURBS,testing
 Classifier: Development Status :: 5 - Production/Stable
 Classifier: Intended Audience :: Developers
 Classifier: Intended Audience :: Science/Research
-Classifier: License :: OSI Approved :: MIT License
 Classifier: Programming Language :: Python :: 3
 Classifier: Programming Language :: Python :: 3.10
 Classifier: Programming Language :: Python :: 3.11
@@ -133,4 +132,4 @@ Nothing is uploaded automatically. You own your results.
 
 ## License
 
-MIT © 2026 SKYFIRE Systems · [forgecertify.org](https://forgecertify.org)
+MIT © 2026 [Skyfire Works](https://skyfireworks.io) · [forgecertify.org](https://forgecertify.org)
