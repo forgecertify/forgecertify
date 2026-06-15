@@ -15,7 +15,6 @@ Coverage
 
 from __future__ import annotations
 
-import math
 import pytest
 
 from forgecad.cam.toolpath_sim import simulate_toolpath

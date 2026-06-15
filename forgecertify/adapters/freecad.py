@@ -37,11 +37,11 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_FREECAD = False
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError
 
 
 _SUPPORTED: frozenset[str] = frozenset({
-    "primitives", "extrude", "revolve", "sweep", "loft",
+    "primitives", "extrude", "revolve", "loft",
     "boolean_union", "boolean_subtract", "boolean_intersect", "boolean_union_many",
     "fillet", "chamfer",
     "stl_export", "step_export", "step_import",

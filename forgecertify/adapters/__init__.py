@@ -7,7 +7,7 @@ KernelAdapter (base.py) and registering an entry in ADAPTER_REGISTRY.
 Usage
 -----
     # From conftest.py or CLI:
-    from cert_suite.adapters import get_adapter
+    from forgecertify.adapters import get_adapter
     adapter = get_adapter("forgekernel")   # or "occ", "manifold3d", …
 
     # In a test:
@@ -23,25 +23,25 @@ Adding a new kernel
 """
 from __future__ import annotations
 
-from adapters.base import KernelAdapter, KernelCapability
+from .base import KernelAdapter, KernelCapability
 
 # ── Adapter registry ──────────────────────────────────────────────────────────
 # Maps the --kernel CLI name to a callable that returns a KernelAdapter instance.
 # Import lazily so missing optional deps don't break other adapters.
 
 def _load_forgekernel():
-    from adapters.forgekernel import ForgeKernelAdapter
+    from .forgekernel import ForgeKernelAdapter
     return ForgeKernelAdapter()
 
 
 def _load_manifold3d():
-    from adapters.manifold3d import Manifold3dAdapter
+    from .manifold3d import Manifold3dAdapter
     return Manifold3dAdapter()
 
 
 def _load_ocp():
     try:
-        from adapters.ocp import OCPAdapter
+        from .ocp import OCPAdapter
         return OCPAdapter()
     except ImportError as e:
         raise ImportError(
@@ -52,7 +52,7 @@ def _load_ocp():
 
 def _load_cadquery():
     try:
-        from adapters.cadquery import CadQueryAdapter
+        from .cadquery import CadQueryAdapter
         return CadQueryAdapter()
     except ImportError as e:
         raise ImportError(
@@ -63,7 +63,7 @@ def _load_cadquery():
 
 def _load_cgal():
     try:
-        from adapters.cgal import CGALAdapter
+        from .cgal import CGALAdapter
         return CGALAdapter()
     except ImportError as e:
         raise ImportError(
@@ -76,7 +76,7 @@ def _load_cgal():
 
 def _load_freecad():
     try:
-        from adapters.freecad import FreeCADAdapter
+        from .freecad import FreeCADAdapter
         return FreeCADAdapter()
     except ImportError as e:
         raise ImportError(
@@ -87,7 +87,7 @@ def _load_freecad():
 
 def _load_blender():
     try:
-        from adapters.blender import BlenderAdapter
+        from .blender import BlenderAdapter
         return BlenderAdapter()
     except ImportError as e:
         raise ImportError(
@@ -99,7 +99,7 @@ def _load_blender():
 
 def _load_parasolid():
     try:
-        from adapters.parasolid import ParasolidAdapter
+        from .parasolid import ParasolidAdapter
         return ParasolidAdapter()
     except ImportError as e:
         raise ImportError(

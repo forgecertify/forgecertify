@@ -36,7 +36,7 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_BPY = False
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError, _mesh_props_from_arrays
 
 
 _SUPPORTED: frozenset[str] = frozenset({
@@ -77,58 +77,6 @@ def _obj_to_arrays(obj) -> Tuple[np.ndarray, np.ndarray]:
     if tris.size == 0:
         tris  = np.zeros((0, 3), dtype=np.int32)
     return verts, tris
-
-
-def _mesh_props(verts: np.ndarray, tris: np.ndarray) -> Dict[str, Any]:
-    """Divergence-theorem mass properties (unit density)."""
-    if len(tris) == 0:
-        return {
-            "volume": 0.0, "surface_area": 0.0,
-            "centroid": [0.0, 0.0, 0.0],
-            "inertia_tensor": [[0.0]*3 for _ in range(3)],
-        }
-    v = verts.astype(np.float64)
-    t = tris
-    v0, v1, v2 = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
-    cross = np.cross(v1, v2)
-    d     = np.einsum("ij,ij->i", v0, cross)
-    vol_signed = float(np.sum(d) / 6.0)
-    volume = abs(vol_signed)
-    sign   = 1.0 if vol_signed >= 0 else -1.0
-    area   = float(np.sum(np.linalg.norm(np.cross(v1 - v0, v2 - v0), axis=1)) / 2.0)
-    if volume < 1e-30:
-        return {
-            "volume": 0.0, "surface_area": area,
-            "centroid": [0.0, 0.0, 0.0],
-            "inertia_tensor": [[0.0]*3 for _ in range(3)],
-        }
-    cx = sign * np.sum((v0[:, 0] + v1[:, 0] + v2[:, 0]) * d) / (24.0 * volume)
-    cy = sign * np.sum((v0[:, 1] + v1[:, 1] + v2[:, 1]) * d) / (24.0 * volume)
-    cz = sign * np.sum((v0[:, 2] + v1[:, 2] + v2[:, 2]) * d) / (24.0 * volume)
-    def _moi_axis(ai, bi):
-        a0, a1, a2 = v0[:, ai], v1[:, ai], v2[:, ai]
-        b0, b1, b2 = v0[:, bi], v1[:, bi], v2[:, bi]
-        s_a = a0**2 + a1**2 + a2**2 + a0*a1 + a1*a2 + a0*a2
-        s_b = b0**2 + b1**2 + b2**2 + b0*b1 + b1*b2 + b0*b2
-        return float(sign * np.sum((s_a + s_b) * d) / 60.0)
-    def _moi_cross(ai, bi):
-        xa0, xa1, xa2 = v0[:, ai], v1[:, ai], v2[:, ai]
-        xb0, xb1, xb2 = v0[:, bi], v1[:, bi], v2[:, bi]
-        s = (2*xa0*xb0 + 2*xa1*xb1 + 2*xa2*xb2
-             + xa0*xb1 + xa1*xb0 + xa1*xb2 + xa2*xb1
-             + xa0*xb2 + xa2*xb0)
-        return float(-sign * np.sum(s * d) / 120.0)
-    ixx = _moi_axis(1, 2); iyy = _moi_axis(0, 2); izz = _moi_axis(0, 1)
-    ixy = _moi_cross(0, 1); ixz = _moi_cross(0, 2); iyz = _moi_cross(1, 2)
-    return {
-        "volume": volume, "surface_area": area,
-        "centroid": [cx, cy, cz],
-        "inertia_tensor": [
-            [ixx, ixy, ixz],
-            [ixy, iyy, iyz],
-            [ixz, iyz, izz],
-        ],
-    }
 
 
 class BlenderAdapter(KernelAdapter):
@@ -375,14 +323,21 @@ class BlenderAdapter(KernelAdapter):
     def get_body(self, body_id: str) -> Dict[str, Any]:
         obj = self._get(body_id)
         verts, tris = _obj_to_arrays(obj)
-        props = _mesh_props(verts, tris)
+        vf = verts.astype(np.float64)
+        props = _mesh_props_from_arrays(vf, tris.astype(np.int64))
+        # Surface area via triangle cross products
+        if len(tris) > 0:
+            v0, v1, v2 = vf[tris[:, 0]], vf[tris[:, 1]], vf[tris[:, 2]]
+            area = float(np.sum(np.linalg.norm(np.cross(v1 - v0, v2 - v0), axis=1)) / 2.0)
+        else:
+            area = 0.0
         bb = [obj.matrix_world @ _mu.Vector(c) for c in obj.bound_box]
         bb_xyz = np.array([[v.x, v.y, v.z] for v in bb])
         return {
             "id":             body_id,
             "label":          self._labels.get(body_id, ""),
             "volume":         props["volume"],
-            "surface_area":   props["surface_area"],
+            "surface_area":   area,
             "centroid":       props["centroid"],
             "inertia_tensor": props["inertia_tensor"],
             "bounding_box": {

@@ -22,7 +22,6 @@ Groups
 """
 from __future__ import annotations
 
-import math
 import pytest
 
 pytestmark = [pytest.mark.forgekernel_only]

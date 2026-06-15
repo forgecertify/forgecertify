@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import asyncio
 import math
-import time
 import pytest
 import numpy as np
 

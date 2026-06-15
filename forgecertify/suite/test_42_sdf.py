@@ -4,7 +4,6 @@ Tests for forge_kernel_sdf: SDFEngine and SDF utility functions.
 """
 from __future__ import annotations
 
-import math
 import numpy as np
 import pytest
 

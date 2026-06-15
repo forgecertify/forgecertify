@@ -4,7 +4,6 @@ Tests for forge_kernel_rbf_deformation.py — RBF mesh deformation and scalar in
 from __future__ import annotations
 
 import asyncio
-import math
 
 import numpy as np
 import pytest

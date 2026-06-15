@@ -4,7 +4,6 @@ Covers: compute_vertex_quadrics, compute_edge_cost, decimate,
         decimate_ratio, QEMDecimationEngine.
 """
 
-import math
 import numpy as np
 import pytest
 

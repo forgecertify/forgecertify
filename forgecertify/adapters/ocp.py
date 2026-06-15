@@ -23,6 +23,7 @@ References
 from __future__ import annotations
 
 import base64
+import math
 import struct
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
@@ -77,7 +78,7 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_OCP = False
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError
 
 
 # ── Capability set — PRO tier (mature B-rep kernel) ──────────────────────────
@@ -289,7 +290,6 @@ class OCPAdapter(KernelAdapter):
 
     def rotate(self, body_id: str,
                x_deg: float, y_deg: float, z_deg: float) -> Dict[str, Any]:
-        import math
         shape = self._get(body_id)
         origin = gp_Pnt(0, 0, 0)
         # Apply X then Y then Z rotations in succession.
@@ -437,7 +437,6 @@ class OCPAdapter(KernelAdapter):
 
     def revolve(self, profile_pts: List[Tuple[float, float]],
                 angle_deg: float = 360.0, label: str = "") -> Dict[str, Any]:
-        import math
         poly = BRepBuilderAPI_MakePolygon()
         for (x, y) in profile_pts:
             poly.Add(gp_Pnt(x, 0.0, y))    # revolve about Z; profile in XZ

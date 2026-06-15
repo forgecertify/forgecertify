@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import math
 import pytest
-import numpy as np
 
 from forgecad.parametric.constraint_system import ConstraintSystem
 from forgecad.ai.sketch_analyzer import GeoEntity, Constraint

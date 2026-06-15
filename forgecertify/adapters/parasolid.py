@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError
 
 
 # Parasolid is the gold-standard kernel — supports the full capability matrix.

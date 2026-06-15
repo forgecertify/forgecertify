@@ -31,7 +31,6 @@ via manifold3d is tested in test_fillet_box_corner_watertight below.
 
 from __future__ import annotations
 
-import math
 import pytest
 import numpy as np
 

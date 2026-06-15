@@ -42,17 +42,16 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_MANIFOLD = False
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError, _mesh_props_from_arrays
 
 
 # ── Capability set — COMMUNITY tier only ─────────────────────────────────────
 
 _SUPPORTED: frozenset[str] = frozenset({
     "primitives",
-    # Note: "extrude" and "revolve" are omitted — the CrossSection(pts) polygon
-    # constructor crashes under nanobind in manifold3d ≤ 2.5.x on aarch64.
-    # Only CrossSection.circle() and CrossSection.square() are stable.
-    # Re-enable once upstream fixes the binding.
+    # extrude and revolve use CrossSection.of_polygons() — the stable constructor
+    "extrude",
+    "revolve",
     "boolean_union",
     "boolean_subtract",
     "boolean_intersect",
@@ -63,83 +62,6 @@ _SUPPORTED: frozenset[str] = frozenset({
     "inertia_tensor",
     "moment_of_inertia",
 })
-
-
-# ── Mesh property helpers ─────────────────────────────────────────────────────
-
-def _mesh_properties(manifold_obj) -> Dict[str, Any]:
-    """Compute centroid and inertia tensor using the divergence theorem.
-
-    All integrals are evaluated analytically over the triangulated surface.
-    The inertia tensor assumes unit density (ρ = 1 g/mm³), consistent with
-    the rest of the ForgeCertify suite.
-    """
-    mesh = manifold_obj.to_mesh()
-    Verts = np.array(mesh.vert_properties, dtype=np.float64)  # (N, 3)
-    Tris  = np.array(mesh.tri_verts,       dtype=np.int64)    # (M, 3)
-
-    v0, v1, v2 = Verts[Tris[:, 0]], Verts[Tris[:, 1]], Verts[Tris[:, 2]]
-
-    # Signed volume per face: v0 · (v1 × v2)
-    cross = np.cross(v1, v2)  # (M, 3)  — absolute cross product
-    d     = np.einsum("ij,ij->i", v0, cross)  # v0 · (v1 × v2)
-
-    vol_signed = np.sum(d) / 6.0
-    volume     = abs(vol_signed)
-    sign       = np.sign(vol_signed) or 1.0
-
-    # Use manifold's built-in volume (slightly more accurate for curved surfaces)
-    volume = manifold_obj.volume()
-
-    # Centroid — divergence theorem (returns [0,0,0] for empty/degenerate meshes)
-    if volume < 1e-30:
-        return {
-            "volume":         0.0,
-            "surface_area":   manifold_obj.surface_area(),
-            "centroid":       [0.0, 0.0, 0.0],
-            "inertia_tensor": [[0.0]*3, [0.0]*3, [0.0]*3],
-        }
-    cx = sign * np.sum((v0[:, 0] + v1[:, 0] + v2[:, 0]) * d) / (24.0 * volume)
-    cy = sign * np.sum((v0[:, 1] + v1[:, 1] + v2[:, 1]) * d) / (24.0 * volume)
-    cz = sign * np.sum((v0[:, 2] + v1[:, 2] + v2[:, 2]) * d) / (24.0 * volume)
-
-    # Inertia tensor (unit density) ─────────────────────────────────────────
-    # Diagonal: Ixx = ρ ∫(y² + z²) dV
-    def _moi_axis(ai: int, bi: int) -> float:
-        """Moment of inertia about the axis that excludes dimensions ai and bi."""
-        a0, a1, a2 = v0[:, ai], v1[:, ai], v2[:, ai]
-        b0, b1, b2 = v0[:, bi], v1[:, bi], v2[:, bi]
-        s_a = a0**2 + a1**2 + a2**2 + a0*a1 + a1*a2 + a0*a2
-        s_b = b0**2 + b1**2 + b2**2 + b0*b1 + b1*b2 + b0*b2
-        return float(sign * np.sum((s_a + s_b) * d) / 60.0)
-
-    # Off-diagonal: Ixy = −ρ ∫xy dV
-    def _moi_cross(ai: int, bi: int) -> float:
-        xa0, xa1, xa2 = v0[:, ai], v1[:, ai], v2[:, ai]
-        xb0, xb1, xb2 = v0[:, bi], v1[:, bi], v2[:, bi]
-        s = (2*xa0*xb0 + 2*xa1*xb1 + 2*xa2*xb2
-             + xa0*xb1 + xa1*xb0
-             + xa1*xb2 + xa2*xb1
-             + xa0*xb2 + xa2*xb0)
-        return float(-sign * np.sum(s * d) / 120.0)
-
-    ixx = _moi_axis(1, 2)
-    iyy = _moi_axis(0, 2)
-    izz = _moi_axis(0, 1)
-    ixy = _moi_cross(0, 1)
-    ixz = _moi_cross(0, 2)
-    iyz = _moi_cross(1, 2)
-
-    return {
-        "volume":         volume,
-        "surface_area":   manifold_obj.surface_area(),
-        "centroid":       [cx, cy, cz],
-        "inertia_tensor": [
-            [ixx, ixy, ixz],
-            [ixy, iyy, iyz],
-            [ixz, iyz, izz],
-        ],
-    }
 
 
 def _encode_mesh(manifold_obj) -> Dict[str, Any]:
@@ -260,14 +182,16 @@ class Manifold3dAdapter(KernelAdapter):
 
     def _body_dict(self, body_id: str) -> Dict[str, Any]:
         manifold_obj = self._get(body_id)
-        props = _mesh_properties(manifold_obj)
         mesh  = manifold_obj.to_mesh()
+        verts = np.array(mesh.vert_properties, dtype=np.float64)
+        tris  = np.array(mesh.tri_verts,       dtype=np.int64)
+        props = _mesh_props_from_arrays(verts, tris)
         bb    = manifold_obj.bounding_box()  # (xmin, ymin, zmin, xmax, ymax, zmax)
         return {
             "id":             body_id,
             "label":          self._labels.get(body_id, ""),
-            "volume":         props["volume"],
-            "surface_area":   props["surface_area"],
+            "volume":         manifold_obj.volume(),
+            "surface_area":   manifold_obj.surface_area(),
             "centroid":       props["centroid"],
             "inertia_tensor": props["inertia_tensor"],
             "bounding_box": {

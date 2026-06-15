@@ -16,7 +16,6 @@ Coverage
 from __future__ import annotations
 
 import tempfile
-import os
 import pytest
 
 from forgecad.cam.toolpath import generate_toolpath

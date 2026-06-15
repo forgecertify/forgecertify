@@ -25,8 +25,6 @@ import os
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 
-block_cipher = None
-
 # ── Collect numpy and cryptography data ──────────────────────────────────────
 numpy_datas, numpy_binaries, numpy_hiddenimports = collect_all('numpy')
 crypto_datas, crypto_binaries, crypto_hiddenimports = collect_all('cryptography')
@@ -112,11 +110,10 @@ a = Analysis(
     ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
-    cipher=block_cipher,
     noarchive=False,
 )
 
-pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+pyz = PYZ(a.pure, a.zipped_data)
 
 exe = EXE(
     pyz,

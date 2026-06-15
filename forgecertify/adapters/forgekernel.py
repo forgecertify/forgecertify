@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
 
-from adapters.base import (
+from .base import (
     KernelAdapter,
     KernelCapability,
     KernelCapabilityError,

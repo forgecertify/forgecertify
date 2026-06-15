@@ -22,7 +22,6 @@ ABS_TOL_VOLUME = 1e-3
 from __future__ import annotations
 
 import base64
-import math
 import struct
 import os
 

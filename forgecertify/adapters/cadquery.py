@@ -34,7 +34,7 @@ try:
 except ImportError:  # pragma: no cover
     _HAS_CQ = False
 
-from adapters.base import KernelAdapter, KernelCapability, KernelCapabilityError
+from .base import KernelAdapter, KernelCapability, KernelCapabilityError
 
 
 _SUPPORTED: frozenset[str] = frozenset({
@@ -359,7 +359,6 @@ class CadQueryAdapter(KernelAdapter):
         # Build wires for each section, then loft.
         wp = _cq.Workplane("XY")
         for sec in sections:
-            wp = wp.workplaneFromTagged("XY") if False else wp
             wp = wp.polyline([(p[0], p[1]) for p in sec]).close()
         out = wp.loft(combine=True)
         bid = self._store(out, label or "loft")

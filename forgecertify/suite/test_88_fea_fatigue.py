@@ -15,7 +15,6 @@ All 25 tests run without CalculiX installed.
 import pytest
 import sys
 import os
-import math
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../src"))

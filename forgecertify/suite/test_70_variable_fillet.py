@@ -16,9 +16,7 @@ Coverage:
 
 from __future__ import annotations
 
-import math
 import pytest
-import numpy as np
 
 from forgecad.kernel.forge_kernel_convergent import (
     ConvergentModelingEngine,

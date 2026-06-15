@@ -92,7 +92,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
         from cryptography.exceptions import InvalidSignature
-        import base64, hashlib
+        import base64
     except ImportError:
         print("error: pip install cryptography  (required for signature verification)", file=sys.stderr)
         return 1
@@ -112,7 +112,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         # Use bundled SKYFIRE public key (ForgeKernel reference runs)
         bundled = Path(__file__).parent / "keys" / "forgecertify_pub.pem"
         if not bundled.exists():
-            print("error: no --pubkey provided and no bundled key found", file=sys.stderr)
+            print("error: no bundled public key found and no --pubkey provided. Pass --pubkey <path-to-public-key.pem> to verify.", file=sys.stderr)
             return 1
         pubkey = load_pem_public_key(bundled.read_bytes())
 

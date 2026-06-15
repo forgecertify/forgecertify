@@ -17,7 +17,6 @@ Coverage
 
 from __future__ import annotations
 
-import math
 import pytest
 
 from forgecad.parametric.sketch_engine import SketchEngine, SketchSolver2D

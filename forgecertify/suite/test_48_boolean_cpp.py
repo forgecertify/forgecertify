@@ -15,7 +15,6 @@ or face-sharing) fall into the coplanar-face degenerate case handled by all
 production kernels as a special pre-pass.  Those cases are skipped here.
 """
 
-import math
 import sys
 import os
 import pytest

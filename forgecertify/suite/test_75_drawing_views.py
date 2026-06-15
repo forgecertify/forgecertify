@@ -16,7 +16,6 @@ Coverage
 
 from __future__ import annotations
 
-import math
 import pytest
 
 from forgecad.drawing.drawing import DrawingDocument, DrawingView, Edge2D, ViewDirection

@@ -4,7 +4,6 @@ Tests for forge_kernel_medial_axis.py — medial axis transform and wall-thickne
 from __future__ import annotations
 
 import asyncio
-import math
 
 import numpy as np
 import pytest

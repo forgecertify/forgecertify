@@ -9,7 +9,6 @@ Covers:
 
 import pytest
 import math
-import sys
 import unittest
 from typing import List, Tuple
 from unittest.mock import MagicMock, patch

@@ -24,7 +24,6 @@ These are defined at module level and shared by all tests.
 from __future__ import annotations
 
 import base64
-import math
 from collections import defaultdict
 from typing import Tuple
 

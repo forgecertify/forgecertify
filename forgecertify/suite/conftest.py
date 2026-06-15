@@ -10,16 +10,21 @@ surface quality, and signing-chain integrity).
 Kernel-agnostic design
 -----------------------
 Tests interact with the geometry kernel exclusively through ``KernelAdapter``
-(cert_suite/adapters/base.py).  No kernel-specific imports belong in test files.
+(forgecertify/adapters/base.py).  No kernel-specific imports belong in test files.
 
 Select which kernel to test with the ``--kernel`` CLI option:
 
     pytest --kernel forgekernel   # default
-    pytest --kernel occ
     pytest --kernel manifold3d
+    pytest --kernel ocp
+    pytest --kernel cadquery
+    pytest --kernel cgal
+    pytest --kernel freecad
+    pytest --kernel blender
+    pytest --kernel parasolid
 
 To add a new kernel, implement KernelAdapter and register it in
-``cert_suite/adapters/__init__.py``.
+``forgecertify/adapters/__init__.py``.
 
 Design principle — accuracy over speed
 ---------------------------------------
@@ -36,6 +41,7 @@ so that any loosening is immediately detectable by the signing chain.
 """
 from __future__ import annotations
 
+import shutil
 import sys
 import os
 import tempfile
@@ -43,7 +49,7 @@ import time
 
 import pytest
 
-# ── Make cert_suite importable regardless of working directory ────────────────
+# ── Make forgecertify importable regardless of working directory ──────────────
 _CERT_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 if _CERT_ROOT not in sys.path:
     sys.path.insert(0, _CERT_ROOT)
@@ -95,8 +101,8 @@ def pytest_addoption(parser):
         default="forgekernel",
         help=(
             "Geometry kernel to certify. "
-            "Available: forgekernel (default), occ, manifold3d. "
-            "Register new kernels in cert_suite/adapters/__init__.py."
+            "Available: forgekernel (default), manifold3d, ocp, cadquery, cgal, freecad, blender, parasolid. "
+            "Register new kernels in forgecertify/adapters/__init__.py."
         ),
     )
 
@@ -198,7 +204,6 @@ def tmp_dir():
     Uses ``tempfile.mkdtemp()`` so the directory is readable by external
     processes (e.g. STEP exporters).
     """
-    import shutil
     path = tempfile.mkdtemp(prefix="forgecertify_test_")
     yield path
     shutil.rmtree(path, ignore_errors=True)

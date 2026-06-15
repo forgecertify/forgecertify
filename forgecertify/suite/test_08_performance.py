@@ -6,10 +6,8 @@ these must pass.
 """
 from __future__ import annotations
 
-import math
 import time
 
-import numpy as np
 import pytest
 
 from forgecad.kernel.forge_kernel_boolean import get_session

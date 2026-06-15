@@ -28,6 +28,7 @@ classifiers = [
 dependencies = [
     "pytest>=7.4",
     "pytest-timeout>=2.2",
+    "pytest-json-report>=1.5",
     "numpy>=1.24",
     "cryptography>=41.0",
 ]
@@ -37,7 +38,6 @@ manifold3d = ["manifold3d>=2.4"]
 ocp        = ["pythonocc-core>=7.7"]
 cadquery   = ["cadquery>=2.4"]
 dev        = [
-    "pytest-json-report>=1.5",
     "black>=24.0",
     "ruff>=0.4",
     "build>=1.2",

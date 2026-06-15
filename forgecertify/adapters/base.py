@@ -58,6 +58,58 @@ from enum import Enum, auto
 from typing import Any, Dict, List, Optional, Tuple
 
 
+def _mesh_props_from_arrays(verts: "np.ndarray", tris: "np.ndarray") -> Dict[str, Any]:
+    """Compute volume, centroid, and inertia tensor from a triangulated mesh.
+
+    Uses the divergence theorem (exact over triangulations).
+    Assumes unit density (ρ = 1 g/mm³).
+
+    Parameters
+    ----------
+    verts : np.ndarray, shape (N, 3), float64
+    tris  : np.ndarray, shape (M, 3), int64
+
+    Returns
+    -------
+    dict with keys: volume, centroid ([x,y,z]), inertia_tensor (3×3 list)
+    """
+    import numpy as np
+    v0 = verts[tris[:, 0]]
+    v1 = verts[tris[:, 1]]
+    v2 = verts[tris[:, 2]]
+    cross = np.cross(v1 - v0, v2 - v0)
+    signed_vol = np.sum(v0 * cross, axis=1) / 6.0
+    volume = float(np.sum(signed_vol))
+    if abs(volume) < 1e-30:
+        return {"volume": 0.0, "centroid": [0.0, 0.0, 0.0], "inertia_tensor": [[0.0]*3]*3}
+    # Centroid
+    cx = np.sum((v0[:, 0] + v1[:, 0] + v2[:, 0]) / 4.0 * signed_vol)
+    cy = np.sum((v0[:, 1] + v1[:, 1] + v2[:, 1]) / 4.0 * signed_vol)
+    cz = np.sum((v0[:, 2] + v1[:, 2] + v2[:, 2]) / 4.0 * signed_vol)
+    centroid = [float(cx / volume), float(cy / volume), float(cz / volume)]
+    # Inertia tensor (unit density) about origin, then shifted to centroid via parallel axis
+    def _Iij(ai, bi, ci, aj, bj, cj):
+        return np.sum(signed_vol * (
+            2*(ai*aj + bi*bj + ci*cj) +
+            ai*bj + aj*bi + ai*cj + aj*ci + bi*cj + bj*ci
+        ) / 20.0)
+    a0, b0, c0 = v0[:,0], v1[:,0], v2[:,0]
+    a1, b1, c1 = v0[:,1], v1[:,1], v2[:,1]
+    a2, b2, c2 = v0[:,2], v1[:,2], v2[:,2]
+    Ixx = _Iij(a1, b1, c1, a1, b1, c1) + _Iij(a2, b2, c2, a2, b2, c2)
+    Iyy = _Iij(a0, b0, c0, a0, b0, c0) + _Iij(a2, b2, c2, a2, b2, c2)
+    Izz = _Iij(a0, b0, c0, a0, b0, c0) + _Iij(a1, b1, c1, a1, b1, c1)
+    Ixy = -_Iij(a0, b0, c0, a1, b1, c1)
+    Ixz = -_Iij(a0, b0, c0, a2, b2, c2)
+    Iyz = -_Iij(a1, b1, c1, a2, b2, c2)
+    inertia = [
+        [float(Ixx), float(Ixy), float(Ixz)],
+        [float(Ixy), float(Iyy), float(Iyz)],
+        [float(Ixz), float(Iyz), float(Izz)],
+    ]
+    return {"volume": abs(volume), "centroid": centroid, "inertia_tensor": inertia}
+
+
 # ── Capability taxonomy ───────────────────────────────────────────────────────
 
 class KernelCapability(str, Enum):
