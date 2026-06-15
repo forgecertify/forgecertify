@@ -46,8 +46,8 @@ dev        = [
 
 [project.urls]
 Homepage   = "https://forgecertify.org"
-Repository = "https://github.com/ttmschmidt/forgecertify"
-Issues     = "https://github.com/ttmschmidt/forgecertify/issues"
+Repository = "https://github.com/forgecertify/forgecertify"
+Issues     = "https://github.com/forgecertify/forgecertify/issues"
 
 [project.scripts]
 forgecertify = "forgecertify.cli:main"
